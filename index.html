@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BitBridge – Data Communication Laboratory</title><link rel="stylesheet" href="assets/css/style.css"></head>
+<body>
+<aside><h1>BitBridge</h1><small>Data Communication Lab</small>
+<nav id="nav"></nav></aside>
+<main>
+<div class="banner"><b>Transparency:</b> the algorithms are implemented in C (<code>src/</code>, tested natively with <code>make test</code>). This page runs a JavaScript <b>port</b> of those algorithms, checked against the C program with <code>scripts/compare_c_js.js</code>. All network numbers are <b>simulated</b>, not measured on a real network.</div>
+
+<section id="home"><h2>BitBridge</h2><p class="lead">Interactive laboratory for error detection, error correction, framing, ARQ protocols, performance and congestion.</p>
+<div class="grid" id="homeCards"></div></section>
+
+<section id="detect" hidden><h2>Error Detection</h2><p class="lead">Parity, Internet checksum and CRC on the same message. Flip bits and see which method notices.</p>
+<div class="grid"><div class="card c4"><h3>Message</h3>
+<label>Text</label><input id="dText" value="Hello">
+<label>Parity type</label><select id="dPar"><option value="even">Even</option><option value="odd">Odd</option></select>
+<label>Bit indices to flip (comma separated, 0 = first bit)</label><input id="dFlip" value="3">
+<button class="btn" id="dRun">Run</button></div>
+<div class="card c8"><h3>Results</h3><div id="dOut"></div></div>
+<div class="card c4"><h3>CRC step-by-step (bit strings)</h3><label>Data bits</label><input id="cData" value="1101011011"><label>Generator bits</label><input id="cGen" value="10011"><button class="btn" id="cRun">Compute CRC</button></div>
+<div class="card c8"><h3>Division and receiver check</h3><div id="cOut"></div></div></div></section>
+
+<section id="hamming" hidden><h2>Error Correction – Hamming(7,4)</h2><p class="lead">Parity bits sit at positions 1, 2, 4. Click any bit to flip it (inject an error). The syndrome points to the wrong position. Hamming(7,4) corrects <b>one</b> bit error only; two errors are miscorrected.</p>
+<div class="grid"><div class="card c4"><label>4 data bits (D1 D2 D3 D4)</label><input id="hIn" value="1011" maxlength="4"><button class="btn" id="hRun">Encode</button></div>
+<div class="card c8"><div id="hOut"></div></div></div></section>
+
+<section id="framing" hidden><h2>Framing</h2><p class="lead">Bit stuffing (flag 01111110) and byte stuffing (FLAG 0x7E, ESC 0x7D).</p>
+<div class="grid"><div class="card c6"><h3>Bit stuffing</h3><label>Data bits</label><input id="fBits" value="0111111011111101"><button class="btn" id="fbRun">Stuff / Unstuff</button><div id="fbOut"></div></div>
+<div class="card c6"><h3>Byte stuffing</h3><label>Text (try ~ which is 0x7E)</label><input id="fText" value="A~B}C"><button class="btn" id="fyRun">Stuff / Unstuff</button><div id="fyOut"></div></div></div></section>
+
+<section id="arq" hidden><h2>ARQ Protocols</h2><p class="lead">Same experiment on Stop-and-Wait, Go-Back-N and Selective Repeat. Same seed = same result. Time unit: ms (frame time 1 ms, timeout = 2·delay + 2).</p>
+<div class="grid"><div class="card c4"><h3>Configuration</h3><div id="arqForm"></div><button class="btn" id="arqRun">Run experiment</button><button class="btn alt" id="arqCsv">Export history CSV</button><div id="arqErr" class="bad"></div></div>
+<div class="card c8"><h3>Comparison</h3><div id="arqOut"></div><canvas id="arqChart" width="720" height="220"></canvas><p id="arqExplain" class="lead"></p></div>
+<div class="card c12"><h3>Experiment history (saved in this browser only – localStorage, cleared if you clear site data)</h3><div id="arqHist"></div><button class="btn alt" id="arqClear">Clear history</button></div></div></section>
+
+<section id="cong" hidden><h2>Congestion Simulator</h2><p class="lead">One FIFO router queue, simulated per millisecond. Not a model of the whole Internet.</p>
+<div class="grid"><div class="card c4"><h3>Configuration</h3><div id="congForm"></div><button class="btn" id="congRun">Run</button><button class="btn alt" data-f="0.5">Low</button><button class="btn alt" data-f="0.95">Moderate</button><button class="btn alt" data-f="1.6">High</button><div id="congErr" class="bad"></div></div>
+<div class="card c8"><h3>Results</h3><div id="congOut"></div><canvas id="congChart" width="720" height="220"></canvas></div></div></section>
+
+<section id="learn" hidden><h2>Learning Center</h2><div class="grid" id="learnCards"></div></section>
+<script src="assets/js/bitbridge-core.js"></script><script src="assets/js/app.js"></script>
+</main></body></html>
