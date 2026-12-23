@@ -1,0 +1,113 @@
+/* Colours used on every part of the page */
+:root { --bg:#07130F; --card:#10271D; --line:#244A37; --green:#00C878; --text:#F0FDF4; --soft:#94A3A0; --red:#F87171; color-scheme:dark }
+* { box-sizing:border-box }
+body { max-width:900px; margin:0 auto; padding:16px; background:var(--bg); color:var(--text); font:15px/1.5 system-ui,sans-serif }
+h1 { margin:0; color:var(--green) }
+h2 { margin:0; font-size:18px }
+small, section > p { color:var(--soft) }
+nav { display:flex; flex-wrap:wrap; gap:6px }
+section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin:14px 0 }
+/* Boxes that fit the screen width automatically */
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px }
+label, .box { display:flex; flex-direction:column; gap:4px }
+.box, details { border:1px solid var(--line); border-radius:8px; padding:10px; margin:6px 0 }
+.box strong { font-size:22px; color:var(--green) }
+input, select, button { background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:9px; font:inherit; min-width:0 }
+button { cursor:pointer; margin:6px 6px 0 0 }
+button.on, #run { background:var(--green); color:var(--bg); font-weight:600 }
+.scroll, #log, pre { overflow:auto; max-height:420px }
+code, pre { font-family:monospace }
+code { overflow-wrap:anywhere }
+b.x { color:var(--red) }
+table { width:100%; border-collapse:collapse }
+td, th { padding:6px; text-align:left; border-bottom:1px solid var(--line) }
+[hidden] { display:none }
+/* Live simulation */
+.lane { display:flex; align-items:center; gap:8px; margin-top:12px }
+.wire { position:relative; flex:1; height:36px; border-bottom:2px dashed var(--line) }
+#pkt { position:absolute; left:0; top:4px; padding:2px 8px; border-radius:6px; color:var(--bg); font-size:12px; white-space:nowrap }
+/* Bit animation and noisy channel */
+#noise { text-align:center; color:var(--soft); padding:4px }
+#noise.storm { color:var(--red); animation:shake .2s 6 }
+#bits { display:flex; flex-wrap:wrap; gap:3px; min-height:30px }
+#bits i { font-style:normal; width:20px; text-align:center; border-radius:4px; background:var(--green); color:var(--bg); animation:pop .3s both }
+#bits i.flip { background:var(--red); animation:pop .3s both, shake .25s 1s 4 }
+progress { width:100%; accent-color:var(--green) }
+@keyframes pop { from { opacity:0; transform:translateY(-14px) scale(.4) } }
+@keyframes shake { 25% { transform:translateX(-4px) } 75% { transform:translateX(4px) } }
+/* Graph lines draw themselves */
+#charts polyline { stroke-dasharray:900; animation:draw 1.5s both }
+@keyframes draw { from { stroke-dashoffset:900 } }
+/* Demo stages */
+#stages { padding:0; list-style-position:inside }
+#stages li { border:1px solid var(--line); border-radius:8px; padding:6px 10px; margin:4px 0; transition:.3s }
+#stages li.on { background:var(--green); color:var(--bg); font-weight:600; transform:scale(1.03) }
+#now { font-size:17px; min-height:52px }
+#words { font-size:20px; font-weight:600; text-align:center; white-space:pre-wrap }
+.box.pass { border:2px solid var(--green) }
+.box.fail { border:2px solid var(--red) }
+/* Pass and fail table */
+#board table { font-size:13px }
+tr.pass td { background:#00C87822 }
+tr.fail td { background:#F8717122 }
+
+/* Design polish */
+:root { --card:#0E2119; --line:#22473A; --soft:#A3B8B0 }
+body { max-width:960px; padding:24px 16px 48px; line-height:1.6 }
+h1 { font-size:clamp(34px,8vw,52px); letter-spacing:-.02em; line-height:1.1 }
+/* The signal under the title is the letter H: 01001000 */
+h1::after { content:""; display:block; width:192px; height:20px; margin-top:8px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='20'%3E%3Cpath d='M0 17H24V3H48V17H96V3H120V17H192' fill='none' stroke='%2300C878' stroke-width='2'/%3E%3C/svg%3E") }
+h2 { font-size:20px; line-height:1.3; margin-bottom:8px }
+nav { position:sticky; top:0; z-index:5; flex-wrap:nowrap; overflow-x:auto; background:var(--bg); padding:10px 0; border-bottom:1px solid var(--line) }
+nav button { flex:none; margin:0; border-color:transparent; border-radius:999px; padding:7px 14px }
+section { border-radius:14px; padding:20px; margin:16px 0 }
+label { font-weight:600 }
+label small { font-weight:400; line-height:1.4 }
+input, select { width:100%; padding:11px }
+select#file { max-width:420px }
+button { padding:10px 16px; transition:background .15s, border-color .15s }
+button:hover { border-color:var(--green) }
+:focus-visible { outline:3px solid #A7F3D0; outline-offset:2px }
+#run { padding:12px 28px; margin-top:14px }
+.box { background:var(--bg) }
+.box strong { overflow-wrap:anywhere }
+details { background:var(--bg) }
+summary { cursor:pointer }
+pre { background:var(--bg); border-radius:8px; padding:12px }
+#board, #table { overflow-x:auto }
+th { color:var(--soft) }
+.wire { height:44px }
+#lab button { min-width:36px; margin:3px; padding:6px; font-family:monospace }
+@media (max-width:480px) { section { padding:14px } #run { width:100% } }
+@media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important } }
+/* Animation track: noise zone in the middle of the wire */
+.wire { border-bottom-color:#3B6B57; background:linear-gradient(90deg,transparent 40%,#F871711f 40% 60%,transparent 60%) }
+#pkt { top:8px; padding:4px 10px; font-weight:600 }
+
+/* Glass look */
+body { background:radial-gradient(600px at 10% 0,#00C87833,transparent),radial-gradient(700px at 100% 45%,#0EA5A433,transparent),var(--bg); background-attachment:fixed }
+section, nav { background:#ffffff0d; border:1px solid #ffffff1f; -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px) }
+section { box-shadow:0 10px 30px #0006, inset 0 1px 0 #ffffff1a }
+nav { border-radius:999px; padding:8px; top:6px }
+.box, details, input, select, button, pre { background:#ffffff0a; border-color:#ffffff1f }
+option { background:var(--card) }
+button.on, #run { background:var(--green) }
+/* Simulation track */
+.lane { gap:12px }
+.node { display:flex; flex-direction:column; align-items:center; gap:6px; font-size:12px }
+.node i { font-size:22px; color:var(--green); padding:12px; border-radius:14px; background:#ffffff12; border:1px solid #ffffff26 }
+.wire { height:84px; border:0; background:none }
+.wire::before { content:""; position:absolute; left:0; right:0; top:50%; height:3px; background:repeating-linear-gradient(90deg,#00C878 0 8px,transparent 8px 16px); animation:flow .8s linear infinite }
+.noise { position:absolute; left:36%; right:36%; top:0; bottom:0; text-align:center; font-size:12px; color:var(--red); background:#F8717114; border:1px dashed #F8717166; border-radius:10px }
+#pkt { z-index:2; top:28px; white-space:nowrap; box-shadow:0 0 18px #00C87888 }
+#pkt:empty { display:none }
+#board tr.pass, #board tr.fail { animation:rise .4s both }
+/* Graphs */
+#charts polyline { stroke-dasharray:1; animation:draw 1.6s ease-out both }
+#charts circle { animation:rise .4s both }
+#charts .area { animation:fade 1s 1s both }
+@keyframes draw { from { stroke-dashoffset:1 } }
+@keyframes flow { to { background-position:16px 0 } }
+@keyframes rise { from { opacity:0; transform:translateY(8px) } }
+@keyframes fade { from { opacity:0 } }
+@media (prefers-reduced-motion:reduce) { *, *::before { animation:none !important } }
