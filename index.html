@@ -1,42 +1,75 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BitBridge – Data Communication Laboratory</title><link rel="stylesheet" href="assets/css/style.css"></head>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BitBridge</title>
+<meta name="claude:search" content="BitBridge is a data communication simulator with CRC, a noisy channel and Stop-and-Wait ARQ, run by a C engine on a dark green page.">
+<link rel="stylesheet" href="css/style.css">
+</head>
 <body>
-<aside><h1>BitBridge</h1><small>Data Communication Lab</small>
-<nav id="nav"></nav></aside>
-<main>
-<div class="banner"><b>Transparency:</b> the algorithms are implemented in C (<code>src/</code>, tested natively with <code>make test</code>). This page runs a JavaScript <b>port</b> of those algorithms, checked against the C program with <code>scripts/compare_c_js.js</code>. All network numbers are <b>simulated</b>, not measured on a real network.</div>
+<h1>BitBridge</h1>
+<p>See how data travels from a sender to a receiver, gets damaged by noise, and is sent again.<br><small>CSE 312 Data Communication Lab, Green University of Bangladesh</small></p>
+<p id="nojs" style="color:#FACC15">JavaScript is not running here, so buttons will not work. Open this file in Chrome or Safari.</p>
+<nav id="nav"></nav>
 
-<section id="home"><h2>BitBridge</h2><p class="lead">Interactive laboratory for error detection, error correction, framing, ARQ protocols, performance and congestion.</p>
-<div class="grid" id="homeCards"></div></section>
+<main data-t="Start here">
+<section><h2>What is this website?</h2><p>It shows how a message travels safely from one device to another, even when the connection is bad. Read the 6 steps, then open Simulate.</p></section>
+<section><h2>1. Data becomes bits</h2><p><b>What happens:</b> A computer turns every letter into 0s and 1s. H becomes 01001000.</p><p><b>Why:</b> A wire or radio can only carry signals, not letters.</p><p><b>Try it:</b> Type A, press Run, and read the sent bits.</p></section>
+<section><h2>2. Bits go in frames</h2><p><b>What happens:</b> The message is cut into small packets called frames.</p><p><b>Why:</b> If one part breaks, only that part is sent again.</p><p><b>Try it:</b> Change the frame size from 16 to 8.</p></section>
+<section><h2>3. CRC is added</h2><p><b>What happens:</b> The sender calculates a small check number and adds it to the frame.</p><p><b>Why:</b> The receiver needs a way to know if something changed.</p><p><b>Try it:</b> Open the CRC steps tab and press Next.</p></section>
+<section><h2>4. Noise damages bits</h2><p><b>What happens:</b> Some 0s turn into 1s, or 1s into 0s.</p><p><b>Why:</b> Real cables and Wi-Fi have interference.</p><p><b>Try it:</b> Set noise to 0, then 10, and compare.</p></section>
+<section><h2>5. The receiver checks</h2><p><b>What happens:</b> It calculates the CRC again. If it matches, it accepts the frame. If not, it throws it away.</p><p><b>Why:</b> Wrong data is worse than late data.</p><p><b>Try it:</b> Open a row under What happened.</p></section>
+<section><h2>6. ACK or send again</h2><p><b>What happens:</b> The receiver replies with an ACK. No ACK in time means the sender sends the same frame again.</p><p><b>Why:</b> The sender cannot see the other side. The ACK is its only proof.</p><p><b>Try it:</b> Set ACK loss to 50 and press Run.</p></section>
+</main>
+<main data-t="Dashboard" hidden><section><h2>Your totals</h2><p>All simulations since you opened the page. The comparison graphs count too.</p><div id="dash" class="grid"></div></section></main>
+<main data-t="Long division" hidden><section><h2>CRC by long division</h2><p>CRC-8, first 32 data bits of your message. Add 8 zeros, then XOR with 100000111 under every leading 1. The last 8 bits are the CRC.</p><pre id="div"></pre></section></main>
+<main data-t="Break a bit" hidden><section><h2>Why does a frame fail?</h2>
+<p>On a real line, electrical noise or a weak Wi-Fi signal can change a 0 into 1. Here <b>you</b> are the noise.</p>
+<p><b>Step 1:</b> tap any one bit to damage it. Tap again to repair it.</p><div id="lab"></div><button id="repair">Repair all</button>
+<p><b>Step 2:</b> see what the receiver does.</p><div id="verdict"></div></section></main>
+<main data-t="ACK Loss Lab" hidden><section><h2>What if the reply is lost?</h2><p>Press a scenario. It fills the settings, runs it and shows each try.</p><button data-s="0,0,0,5">A: all goes well</button><button data-s="0,50,0,5">B: ACK lost</button><button data-s="0,0,70,10">C: ACK damaged</button><button data-s="3,0,0,10">D: frame damaged</button><button data-s="0,75,0,10">E: many ACK failures</button><button data-s="0,100,0,3">F: retry limit reached</button></section></main>
+<main data-t="1. Simulate" hidden>
+<section>
+<h2>Send a message</h2>
+<p>Do this: type a message, choose the settings, then press Run.</p>
+<div class="grid">
+<label>Input type<select id="mode"><option value="t">Text</option><option value="b">Binary (0 and 1)</option></select><small>What you are typing.</small></label>
+<label>Message<input id="msg" value="HELLO" maxlength="512"><small>The data to send.</small></label>
+<label>Frame size<select id="fs"><option>8</option><option selected>16</option><option>32</option><option>64</option></select><small>Data bits in each small packet.</small></label>
+<label>CRC type<select id="ct"><option value="0">CRC-8</option><option value="1">CRC-16</option><option value="2">CRC-32</option></select><small>The error check added to each frame.</small></label>
+<label>Noise %<input id="np" type="number" value="1" min="0" max="100"><small>Chance that each bit flips.</small></label>
+<label>ACK loss %<input id="al" type="number" value="10" min="0" max="100"><small>Chance the reply gets lost.</small></label>
+<label>ACK damage %<input id="ac" type="number" value="5" min="0" max="100"><small>Chance the reply arrives broken.</small></label>
+<label>Max retries<input id="mr" type="number" value="5" min="0" max="10"><small>How many times to send again.</small></label>
+<label>Seed<input id="sd" type="number" value="1"><small>Same seed gives the same result.</small></label>
+</div>
+<button id="run">Run simulation</button>
+<p id="status"></p>
+</section>
+<section id="output"></section>
+<section><h2>Which passed and which failed?</h2><p>Read from top to bottom. Green passed. Red failed and needs another try.</p><button id="anim">Play animation</button>
+<div class="lane"><b>Sender</b><div class="wire"><span id="pkt"></span></div><b>Receiver</b></div><p id="now">Press Play animation.</p><div id="board"></div></section>
+<section><h2>Results</h2><p>These numbers show how well the transmission worked.</p><div id="metrics" class="grid"></div></section>
+<section><h2>Frame builder</h2><p>Each frame = sequence number + data + CRC.</p><div id="frames" class="scroll"></div></section>
+<section><h2>What happened</h2><p>Open a row to compare sent and received bits. Red means the bit changed.</p><div id="log"></div></section>
+</main>
 
-<section id="detect" hidden><h2>Error Detection</h2><p class="lead">Parity, Internet checksum and CRC on the same message. Flip bits and see which method notices.</p>
-<div class="grid"><div class="card c4"><h3>Message</h3>
-<label>Text</label><input id="dText" value="Hello">
-<label>Parity type</label><select id="dPar"><option value="even">Even</option><option value="odd">Odd</option></select>
-<label>Bit indices to flip (comma separated, 0 = first bit)</label><input id="dFlip" value="3">
-<button class="btn" id="dRun">Run</button></div>
-<div class="card c8"><h3>Results</h3><div id="dOut"></div></div>
-<div class="card c4"><h3>CRC step-by-step (bit strings)</h3><label>Data bits</label><input id="cData" value="1101011011"><label>Generator bits</label><input id="cGen" value="10011"><button class="btn" id="cRun">Compute CRC</button></div>
-<div class="card c8"><h3>Division and receiver check</h3><div id="cOut"></div></div></div></section>
+<main data-t="2. CRC steps" hidden><section>
+<h2>How the CRC is calculated</h2><p>Run a simulation first. Then press Next to process one bit at a time (first 128 bits). CRC finds errors. It cannot fix them.</p>
+<button id="prev">Previous</button><button id="play">Play / pause</button><button id="next">Next</button><button id="reset">Start again</button><div id="step"></div>
+</section></main>
 
-<section id="hamming" hidden><h2>Error Correction – Hamming(7,4)</h2><p class="lead">Parity bits sit at positions 1, 2, 4. Click any bit to flip it (inject an error). The syndrome points to the wrong position. Hamming(7,4) corrects <b>one</b> bit error only; two errors are miscorrected.</p>
-<div class="grid"><div class="card c4"><label>4 data bits (D1 D2 D3 D4)</label><input id="hIn" value="1011" maxlength="4"><button class="btn" id="hRun">Encode</button></div>
-<div class="card c8"><div id="hOut"></div></div></div></section>
+<main data-t="3. Compare noise" hidden><section>
+<h2>Does more noise cause more problems?</h2><p>Press the button. It sends your message at 1%, 5%, 10%, 20% and your own noise level.</p>
+<button id="cmp">Compare noise levels</button><div id="table" class="scroll"></div><div id="charts"></div>
+</section></main>
 
-<section id="framing" hidden><h2>Framing</h2><p class="lead">Bit stuffing (flag 01111110) and byte stuffing (FLAG 0x7E, ESC 0x7D).</p>
-<div class="grid"><div class="card c6"><h3>Bit stuffing</h3><label>Data bits</label><input id="fBits" value="0111111011111101"><button class="btn" id="fbRun">Stuff / Unstuff</button><div id="fbOut"></div></div>
-<div class="card c6"><h3>Byte stuffing</h3><label>Text (try ~ which is 0x7E)</label><input id="fText" value="A~B}C"><button class="btn" id="fyRun">Stuff / Unstuff</button><div id="fyOut"></div></div></div></section>
+<main data-t="4. Source code" hidden><section>
+<h2>Read the code step by step</h2><p>Start with step 1 and go down the list.</p>
+<select id="file"></select><button id="copy">Copy code</button><p id="about"></p><pre id="src"></pre>
+</section></main>
 
-<section id="arq" hidden><h2>ARQ Protocols</h2><p class="lead">Same experiment on Stop-and-Wait, Go-Back-N and Selective Repeat. Same seed = same result. Time unit: ms (frame time 1 ms, timeout = 2·delay + 2).</p>
-<div class="grid"><div class="card c4"><h3>Configuration</h3><div id="arqForm"></div><button class="btn" id="arqRun">Run experiment</button><button class="btn alt" id="arqCsv">Export history CSV</button><div id="arqErr" class="bad"></div></div>
-<div class="card c8"><h3>Comparison</h3><div id="arqOut"></div><canvas id="arqChart" width="720" height="220"></canvas><p id="arqExplain" class="lead"></p></div>
-<div class="card c12"><h3>Experiment history (saved in this browser only – localStorage, cleared if you clear site data)</h3><div id="arqHist"></div><button class="btn alt" id="arqClear">Clear history</button></div></div></section>
-
-<section id="cong" hidden><h2>Congestion Simulator</h2><p class="lead">One FIFO router queue, simulated per millisecond. Not a model of the whole Internet.</p>
-<div class="grid"><div class="card c4"><h3>Configuration</h3><div id="congForm"></div><button class="btn" id="congRun">Run</button><button class="btn alt" data-f="0.5">Low</button><button class="btn alt" data-f="0.95">Moderate</button><button class="btn alt" data-f="1.6">High</button><div id="congErr" class="bad"></div></div>
-<div class="card c8"><h3>Results</h3><div id="congOut"></div><canvas id="congChart" width="720" height="220"></canvas></div></div></section>
-
-<section id="learn" hidden><h2>Learning Center</h2><div class="grid" id="learnCards"></div></section>
-<script src="assets/js/bitbridge-core.js"></script><script src="assets/js/app.js"></script>
-</main></body></html>
+<script src="js/app.js"></script>
+</body>
+</html>

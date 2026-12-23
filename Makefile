@@ -1,8 +1,5 @@
-CC ?= gcc
-CFLAGS = -std=c11 -Wall -Wextra -Wpedantic -O2 -Iinclude
-SRC = src/crc.c src/checksum_parity.c src/hamming.c src/framing.c src/protocols.c src/network.c
-all: bitbridge test_all
-bitbridge: $(SRC) src/main.c ; $(CC) $(CFLAGS) $^ -o $@
-test_all: $(SRC) tests/test_all.c ; $(CC) $(CFLAGS) $^ -o $@
-test: test_all ; ./test_all
-clean: ; rm -f bitbridge test_all
+EXPORTS=text_to_binary use_binary calculate_crc run_stop_wait_arq received_bits received_text event_text long_division division_row lab_load lab_bits lab_flip lab_check lab_crc totals metric event event_bits input data trace
+wasm/bitbridge.wasm: src/*.c src/*.h
+	clang --target=wasm32 -O2 -nostdlib -fno-builtin -Wl,--no-entry $(foreach s,$(EXPORTS),-Wl,--export=$(s)) -o $@ src/*.c
+test:
+	gcc -Wall tests/test.c src/*.c -o /tmp/bbtest && /tmp/bbtest
